@@ -1,14 +1,9 @@
-from textnode import TextNode
-from htmlnode import HTMLNode
+from textnode import TextNode, TextType, text_node_to_html_node
+from htmlnode import HTMLNode, LeafNode, ParentNode
 
 def main():
-    text_node = TextNode("text", "type", "link")
-    print(text_node)
-    html_child1 = HTMLNode()
-    html_child2 = HTMLNode("a")
-    html_node = HTMLNode("p", "text", [html_child1, html_child2], {"href": "https://www.google.com","target": "_blank",})
-    print(html_child1)
-    print(html_child2)
-    print(html_node)
+    node = TextNode("This is an image node", TextType.IMAGE, url="image.com")
+    html_node = text_node_to_html_node(node)
+    print(html_node.to_html())
 
 main()
