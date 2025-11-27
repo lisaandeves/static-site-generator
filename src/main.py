@@ -1,11 +1,14 @@
 from textnode import TextNode
+from htmlnode import HTMLNode
 
 def main():
     text_node = TextNode("text", "type", "link")
-    other_node1 = TextNode("text", "type", "link")
-    other_node2 = TextNode("text2", "type", "link")
     print(text_node)
-    print(text_node == other_node1)
-    print(text_node == other_node2)
+    html_child1 = HTMLNode()
+    html_child2 = HTMLNode("a")
+    html_node = HTMLNode("p", "text", [html_child1, html_child2], {"href": "https://www.google.com","target": "_blank",})
+    print(html_child1)
+    print(html_child2)
+    print(html_node)
 
 main()
