@@ -4,6 +4,7 @@ from textnode import TextNode, TextType
 from htmlnode import HTMLNode, LeafNode, ParentNode
 from convert_nodes import text_node_to_html_node, split_text_nodes, text_to_text_nodes
 from parse_markdown import parse_markdown_images, parse_markdown_links
+from block import markdown_to_blocks
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
@@ -258,6 +259,39 @@ class TestMarkdownParsing(unittest.TestCase):
         text = "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
         expected = [("to boot dev", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")]
         self.assertEqual(parse_markdown_links(text), expected)
+
+class TestMarkdownToBlocks(unittest.TestCase):
+    def test_markdown_to_blocks(self):
+        text = """
+This is **bolded** paragraph
+
+This is another paragraph with _italic_ text and `code` here
+This is the same paragraph on a new line
+
+- This is a list
+- with items
+        """
+        blocks = markdown_to_blocks(text)
+        expected = [
+                "This is **bolded** paragraph",
+                "This is another paragraph with _italic_ text and `code` here\nThis is the same paragraph on a new line",
+                "- This is a list\n- with items",
+        ]
+        self.assertEqual(blocks,expected)
+
+    def test_markdown_to_blocks_whitespace(self):
+        text = """
+paragraph1
+
+
+
+     paragraph2  
+
+        """
+        expected = [
+                "paragraph1",
+                "paragraph2",
+        ]
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,4 @@
 from enum import Enum
-from htmlnode import LeafNode
-import parse_markdown
 
 class TextType(Enum):
     PLAIN = 1
@@ -9,6 +7,17 @@ class TextType(Enum):
     CODE = 4
     IMAGE = 5
     LINK = 6
+
+    def text_type_to_delimiter(self):
+        match self:
+            case TextType.BOLD:
+                return "**"
+            case TextType.ITALIC:
+                return "_"
+            case TextType.CODE:
+                return "`"
+            case _:
+                return None
 
 class TextNode():
     def __init__(self, text, text_type, url=None):
