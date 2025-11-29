@@ -2,7 +2,7 @@ import unittest
 
 from textnode import TextNode, TextType, text_node_to_html_node, split_text_nodes
 from htmlnode import HTMLNode, LeafNode, ParentNode
-from markdown import extract_markdown_images, extract_markdown_links
+from markdown import parse_markdown_images, parse_markdown_links
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
@@ -132,10 +132,10 @@ class TestTextToLeaf(unittest.TestCase):
         self.assertEqual(html_node.value, "")
         self.assertEqual(html_node.props, {"src" : "image.com", "alt" : "This is an image node"})
 
-class TestTextNodeSplit(unittest.TestCase):
+class TestSplitTextNodes(unittest.TestCase):
     def test_code_split(self):
         node = TextNode("This is text with a `code block` word", TextType.PLAIN)
-        new_nodes = split_text_nodes([node], "`", TextType.CODE)
+        new_nodes = split_text_nodes([node], TextType.CODE)
         expected_nodes = [
                             TextNode("This is text with a ", TextType.PLAIN),
                             TextNode("code block", TextType.CODE),
@@ -145,7 +145,7 @@ class TestTextNodeSplit(unittest.TestCase):
 
     def test_bold_split(self):
         node = TextNode("This is text with **multiple** words **highlighted in** bold", TextType.PLAIN)
-        new_nodes = split_text_nodes([node], "**", TextType.BOLD)
+        new_nodes = split_text_nodes([node], TextType.BOLD)
         expected_nodes = [
                             TextNode("This is text with ", TextType.PLAIN),
                             TextNode("multiple", TextType.BOLD),
@@ -156,7 +156,7 @@ class TestTextNodeSplit(unittest.TestCase):
 
     def test_italic_split(self):
         node = TextNode("This is text with _multiple_ words _italicised_", TextType.PLAIN)
-        new_nodes = split_text_nodes([node], "_", TextType.ITALIC)
+        new_nodes = split_text_nodes([node], TextType.ITALIC)
         expected_nodes = [
                             TextNode("This is text with ", TextType.PLAIN),
                             TextNode("multiple", TextType.ITALIC),
@@ -166,13 +166,13 @@ class TestTextNodeSplit(unittest.TestCase):
         
     def test_uneven_tags(self):
         node = TextNode("This is **text** with an odd **number of tags", TextType.PLAIN)
-        self.assertRaises(ValueError, split_text_nodes, [node], "**", TextType.BOLD)
+        self.assertRaises(ValueError, split_text_nodes, [node], TextType.BOLD)
 
     def test_multiple_nodes(self):
         node1 = TextNode("This is text with a `code block` word", TextType.PLAIN)
         node2 = TextNode("This is bold text", TextType.BOLD)
         node3 = TextNode("This is text with a `code block` word", TextType.PLAIN)
-        new_nodes = split_text_nodes([node1, node2, node3], "`", TextType.CODE)
+        new_nodes = split_text_nodes([node1, node2, node3], TextType.CODE)
         expected_nodes = [
                             TextNode("This is text with a ", TextType.PLAIN),
                             TextNode("code block", TextType.CODE),
@@ -186,7 +186,7 @@ class TestTextNodeSplit(unittest.TestCase):
 
     def test_adjacent_tags(self):
         node = TextNode("This is text with **adjacent****bolds**", TextType.PLAIN)
-        new_nodes = split_text_nodes([node], "**", TextType.BOLD)
+        new_nodes = split_text_nodes([node], TextType.BOLD)
         expected_nodes = [
                             TextNode("This is text with ", TextType.PLAIN),
                             TextNode("adjacent", TextType.BOLD),
@@ -194,16 +194,50 @@ class TestTextNodeSplit(unittest.TestCase):
                         ]
         self.assertEqual(new_nodes, expected_nodes)
 
+    def test_split_images(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.PLAIN,
+        )
+        new_nodes = split_text_nodes([node], TextType.IMAGE)
+        expected_nodes = [
+                TextNode("This is text with an ", TextType.PLAIN),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another ", TextType.PLAIN),
+                TextNode("second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"),
+            ]
+        self.assertListEqual(new_nodes, expected_nodes)
+
+    def test_split_adjacent_links(self):
+        node = TextNode(
+            "This is text with [adjacent](https://i.imgur.com/zjjcJKZ.png)[links](https://i.imgur.com/3elNhQu.png)",
+            TextType.PLAIN,
+        )
+        new_nodes = split_text_nodes([node], TextType.LINK)
+        expected_nodes = [
+                TextNode("This is text with ", TextType.PLAIN),
+                TextNode("adjacent", TextType.LINK, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode("links", TextType.LINK, "https://i.imgur.com/3elNhQu.png"),
+            ]
+        self.assertListEqual(new_nodes, expected_nodes)
+
+    def test_bad_image_syntax(self):
+        node = TextNode(
+            "This is text with a faulty ![image](https://i.imgur.com/zjjcJKZ.png tag.",
+            TextType.PLAIN,
+        )
+        self.assertRaisesRegex(ValueError, "Markdown does not contain an image tag.", split_text_nodes, [node], TextType.IMAGE)
+
 class TestMarkdownParsing(unittest.TestCase):
     def test_image_parsing(self):
         text = "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
         expected = [("rick roll", "https://i.imgur.com/aKaOqIh.gif"), ("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg")]
-        self.assertEqual(extract_markdown_images(text), expected)
+        self.assertEqual(parse_markdown_images(text), expected)
 
     def test_link_parsing(self):
         text = "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
         expected = [("to boot dev", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")]
-        self.assertEqual(extract_markdown_links(text), expected)
+        self.assertEqual(parse_markdown_links(text), expected)
 
 if __name__ == "__main__":
     unittest.main()
