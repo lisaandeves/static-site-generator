@@ -50,4 +50,4 @@ def split_text_nodes(old_nodes, delimiter, text_type):
         text_split = node.text.split(delimiter)
         text_type_split = map(lambda i: TextType.PLAIN if i%2==0 else text_type, range(len(text_split)))
         new_nodes.extend([TextNode(text, t_type, node.url) for (text, t_type) in zip(text_split, text_type_split)])
-    return list(filter(lambda node: node.text, new_nodes))
+    return list(filter(lambda node: node.text, new_nodes)) #filters out nodes with empty strings
