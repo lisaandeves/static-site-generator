@@ -1,8 +1,9 @@
 import unittest
 
-from textnode import TextNode, TextType, text_node_to_html_node, split_text_nodes, text_to_text_nodes
+from textnode import TextNode, TextType
 from htmlnode import HTMLNode, LeafNode, ParentNode
-from markdown import parse_markdown_images, parse_markdown_links
+from convert_nodes import text_node_to_html_node, split_text_nodes, text_to_text_nodes
+from parse_markdown import parse_markdown_images, parse_markdown_links
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
