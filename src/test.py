@@ -1,6 +1,6 @@
 import unittest
 
-from textnode import TextNode, TextType, text_node_to_html_node
+from textnode import TextNode, TextType, text_node_to_html_node, split_text_nodes
 from htmlnode import HTMLNode, LeafNode, ParentNode
 
 class TestTextNode(unittest.TestCase):
@@ -130,6 +130,68 @@ class TestTextToLeaf(unittest.TestCase):
         self.assertEqual(html_node.tag, "img")
         self.assertEqual(html_node.value, "")
         self.assertEqual(html_node.props, {"src" : "image.com", "alt" : "This is an image node"})
+
+class TestTextNodeSplit(unittest.TestCase):
+    def test_code_split(self):
+        node = TextNode("This is text with a `code block` word", TextType.PLAIN)
+        new_nodes = split_text_nodes([node], "`", TextType.CODE)
+        expected_nodes = [
+                            TextNode("This is text with a ", TextType.PLAIN),
+                            TextNode("code block", TextType.CODE),
+                            TextNode(" word", TextType.PLAIN),
+                        ]
+        self.assertEqual(new_nodes, expected_nodes)
+
+    def test_bold_split(self):
+        node = TextNode("This is text with **multiple** words **highlighted in** bold", TextType.PLAIN)
+        new_nodes = split_text_nodes([node], "**", TextType.BOLD)
+        expected_nodes = [
+                            TextNode("This is text with ", TextType.PLAIN),
+                            TextNode("multiple", TextType.BOLD),
+                            TextNode(" words ", TextType.PLAIN),
+                            TextNode("highlighted in", TextType.BOLD),
+                            TextNode(" bold", TextType.PLAIN),
+                        ]
+
+    def test_italic_split(self):
+        node = TextNode("This is text with _multiple_ words _italicised_", TextType.PLAIN)
+        new_nodes = split_text_nodes([node], "_", TextType.ITALIC)
+        expected_nodes = [
+                            TextNode("This is text with ", TextType.PLAIN),
+                            TextNode("multiple", TextType.ITALIC),
+                            TextNode(" words ", TextType.PLAIN),
+                            TextNode("italicised", TextType.ITALIC),
+                        ]
+        
+    def test_uneven_tags(self):
+        node = TextNode("This is **text** with an odd **number of tags", TextType.PLAIN)
+        self.assertRaises(ValueError, split_text_nodes, [node], "**", TextType.BOLD)
+
+    def test_multiple_nodes(self):
+        node1 = TextNode("This is text with a `code block` word", TextType.PLAIN)
+        node2 = TextNode("This is bold text", TextType.BOLD)
+        node3 = TextNode("This is text with a `code block` word", TextType.PLAIN)
+        new_nodes = split_text_nodes([node1, node2, node3], "`", TextType.CODE)
+        expected_nodes = [
+                            TextNode("This is text with a ", TextType.PLAIN),
+                            TextNode("code block", TextType.CODE),
+                            TextNode(" word", TextType.PLAIN),
+                            TextNode("This is bold text", TextType.BOLD),
+                            TextNode("This is text with a ", TextType.PLAIN),
+                            TextNode("code block", TextType.CODE),
+                            TextNode(" word", TextType.PLAIN),
+                        ]
+        self.assertEqual(new_nodes, expected_nodes)
+
+    def test_adjacent_tags(self):
+        node = TextNode("This is text with **adjacent****bolds**", TextType.PLAIN)
+        new_nodes = split_text_nodes([node], "**", TextType.BOLD)
+        expected_nodes = [
+                            TextNode("This is text with ", TextType.PLAIN),
+                            TextNode("adjacent", TextType.BOLD),
+                            TextNode("bolds", TextType.BOLD),
+                        ]
+        self.assertEqual(new_nodes, expected_nodes)
 
 
 if __name__ == "__main__":

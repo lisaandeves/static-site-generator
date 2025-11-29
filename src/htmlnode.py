@@ -9,10 +9,12 @@ class HTMLNode():
         raise NotImplementedError
     
     def props_to_html(self):
-        return ("".join([f' {prop}="{value}"' for (prop, value) in self.props.items()]) if self.props else "")
+        if not self.props:
+            return ""
+        return "".join([f' {prop}="{value}"' for (prop, value) in self.props.items()])
     
     def __repr__(self):
-        return f"HTMLNode(tag=<{self.tag}>, value={self.value}, children={len(self.children) if self.children else 0}, props={list(self.props.keys()) if self.props else None})"
+        return f"HTMLNode(tag=<{self.tag}>, value={self.value}, children={len(self.children) if self.children else 0}, props={self.props})"
     
 class LeafNode(HTMLNode):
     def __init__(self, tag, value, props=None):
@@ -34,4 +36,4 @@ class ParentNode(HTMLNode):
             raise ValueError("Tag field not found.")
         if not self.children:
             raise ValueError("No children found.")
-        return f"<{self.tag}>{"".join([child.to_html() for child in self.children])}</{self.tag}>"
+        return f"<{self.tag}{self.props_to_html()}>{"".join([child.to_html() for child in self.children])}</{self.tag}>"
