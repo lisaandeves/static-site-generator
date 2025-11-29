@@ -1,6 +1,6 @@
 from textnode import TextNode, TextType
 from htmlnode import LeafNode
-import parse_markdown
+import re
 
 def text_to_text_nodes(text):
     nodes = [TextNode(text, TextType.PLAIN)]
@@ -44,10 +44,10 @@ def split_text_nodes_url(node, text_type):
     new_nodes = []
     node_text = node.text
     if text_type == TextType.LINK:
-        text_url_pairs = parse_markdown.parse_markdown_links(node.text)
+        text_url_pairs = parse_markdown_links(node.text)
         exclam = ""
     if text_type == TextType.IMAGE:
-        text_url_pairs = parse_markdown.parse_markdown_images(node.text)
+        text_url_pairs = parse_markdown_images(node.text)
         exclam = "!"
     if not text_url_pairs:
         return [TextNode(node_text, TextType.PLAIN)]
@@ -66,3 +66,9 @@ def split_text_nodes_delimited(node, delimiter, text_type):
     text_split = node.text.split(delimiter)
     text_type_split = map(lambda i: TextType.PLAIN if i%2==0 else text_type, range(len(text_split)))
     return [TextNode(text, t_type, node.url) for (text, t_type) in zip(text_split, text_type_split)]
+
+def parse_markdown_images(text):
+    return re.findall(r"!\[(.+?)\]\((.+?)\)", text)
+
+def parse_markdown_links(text):
+    return re.findall(r"\[(.+?)\]\((.+?)\)", text)

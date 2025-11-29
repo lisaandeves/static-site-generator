@@ -1,17 +1,11 @@
-from block import markdown_to_blocks
+from block import block_to_block_type
 
 def main():
-    text = """
-This is **bolded** paragraph
-
-This is another paragraph with _italic_ text and `code` here
-This is the same paragraph on a new line
-
-- This is a list
-- with items
+    block = """
+### header3
         """
-    blocks = markdown_to_blocks(text)
-    print(blocks)
+    block_type = block_to_block_type(block.strip())
+    print(block_type)
     
 
 main()
