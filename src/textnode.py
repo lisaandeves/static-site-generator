@@ -7,8 +7,8 @@ class TextType(Enum):
     BOLD = 2
     ITALIC = 3
     CODE = 4
-    LINK = 5
-    IMAGE = 6
+    IMAGE = 5
+    LINK = 6
 
 class TextNode():
     def __init__(self, text, text_type, url=None):
@@ -23,6 +23,12 @@ class TextNode():
     
     def __repr__(self):
         return f"TextNode({self.text}, {self.text_type}, {self.url})"
+    
+def text_to_text_nodes(text):
+    nodes = [TextNode(text, TextType.PLAIN)]
+    for text_type in TextType:
+        nodes = split_text_nodes(nodes, text_type)
+    return nodes
 
 def text_node_to_html_node(text_node):
     match text_node.text_type:
@@ -63,7 +69,7 @@ def split_text_nodes_image(node):
     node_text = node.text
     alttext_url_pairs = markdown.parse_markdown_images(node.text)
     if not alttext_url_pairs:
-        raise ValueError("Markdown does not contain an image tag.")
+        return [TextNode(node_text, TextType.PLAIN)]
     while alttext_url_pairs:
         pair = alttext_url_pairs.pop(0)
         node_text = node_text.split(f"![{pair[0]}]({pair[1]})", maxsplit=1)
@@ -78,7 +84,7 @@ def split_text_nodes_link(node):
     node_text = node.text
     anchor_url_pairs = markdown.parse_markdown_links(node.text)
     if not anchor_url_pairs:
-        raise ValueError("Markdown does not contain a link tag.")
+        return [TextNode(node_text, TextType.PLAIN)]
     while anchor_url_pairs:
         pair = anchor_url_pairs.pop(0)
         node_text = node_text.split(f"[{pair[0]}]({pair[1]})", maxsplit=1)

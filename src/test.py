@@ -1,6 +1,6 @@
 import unittest
 
-from textnode import TextNode, TextType, text_node_to_html_node, split_text_nodes
+from textnode import TextNode, TextType, text_node_to_html_node, split_text_nodes, text_to_text_nodes
 from htmlnode import HTMLNode, LeafNode, ParentNode
 from markdown import parse_markdown_images, parse_markdown_links
 
@@ -221,12 +221,31 @@ class TestSplitTextNodes(unittest.TestCase):
             ]
         self.assertListEqual(new_nodes, expected_nodes)
 
-    def test_bad_image_syntax(self):
-        node = TextNode(
-            "This is text with a faulty ![image](https://i.imgur.com/zjjcJKZ.png tag.",
-            TextType.PLAIN,
-        )
-        self.assertRaisesRegex(ValueError, "Markdown does not contain an image tag.", split_text_nodes, [node], TextType.IMAGE)
+    def test_full_split(self):
+        text = "This is **text** with an _italic_ word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://boot.dev)"
+        new_nodes = text_to_text_nodes(text)
+        expected_nodes = [
+                        TextNode("This is ", TextType.PLAIN),
+                        TextNode("text", TextType.BOLD),
+                        TextNode(" with an ", TextType.PLAIN),
+                        TextNode("italic", TextType.ITALIC),
+                        TextNode(" word and a ", TextType.PLAIN),
+                        TextNode("code block", TextType.CODE),
+                        TextNode(" and an ", TextType.PLAIN),
+                        TextNode("obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"),
+                        TextNode(" and a ", TextType.PLAIN),
+                        TextNode("link", TextType.LINK, "https://boot.dev"),
+                    ]
+        self.assertListEqual(new_nodes, expected_nodes)
+    
+    def test_small_split(self):
+        text = "This is text with a `code block`"
+        new_nodes = text_to_text_nodes(text)
+        expected_nodes = [
+                            TextNode("This is text with a ", TextType.PLAIN),
+                            TextNode("code block", TextType.CODE),
+                        ]
+        self.assertEqual(new_nodes, expected_nodes)
 
 class TestMarkdownParsing(unittest.TestCase):
     def test_image_parsing(self):
