@@ -1,12 +1,19 @@
 from textnode import TextNode, TextType
 from htmlnode import LeafNode
+from blocknode import BlockNode
 import re
+
+def text_to_html_node(text):
+    pass
 
 def text_to_text_nodes(text):
     nodes = [TextNode(text, TextType.PLAIN)]
     for text_type in TextType:
         nodes = split_text_nodes(nodes, text_type)
     return nodes
+
+def text_to_block_nodes(text):
+    return [BlockNode(block.strip()) for block in text.split("\n\n") if block.strip()]
 
 def text_node_to_html_node(text_node):
     match text_node.text_type:
@@ -38,7 +45,7 @@ def split_text_nodes(old_nodes, text_type):
                 new_nodes.extend(split_text_nodes_url(node, text_type))
             case _:
                 new_nodes.extend(split_text_nodes_delimited(node, delimiter, text_type))
-    return list(filter(lambda node: node.text, new_nodes)) #filters out nodes with empty strings
+    return [node for node in new_nodes if node.text] #filters out nodes with empty strings
 
 def split_text_nodes_url(node, text_type):
     new_nodes = []
@@ -64,7 +71,7 @@ def split_text_nodes_delimited(node, delimiter, text_type):
     if node.text.count(delimiter) % 2 != 0:
         raise ValueError(f"Opening tag {delimiter} has no corresponding closing tag")
     text_split = node.text.split(delimiter)
-    text_type_split = map(lambda i: TextType.PLAIN if i%2==0 else text_type, range(len(text_split)))
+    text_type_split = [TextType.PLAIN if i%2==0 else text_type for i in range(len(text_split))]
     return [TextNode(text, t_type, node.url) for (text, t_type) in zip(text_split, text_type_split)]
 
 def parse_markdown_images(text):

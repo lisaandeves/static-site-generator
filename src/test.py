@@ -2,8 +2,8 @@ import unittest
 
 from textnode import TextNode, TextType
 from htmlnode import HTMLNode, LeafNode, ParentNode
-from convert_nodes import text_node_to_html_node, split_text_nodes, text_to_text_nodes, parse_markdown_images, parse_markdown_links
-from block import BlockType, markdown_to_blocks, block_to_block_type
+from convert_nodes import text_node_to_html_node, split_text_nodes, text_to_text_nodes, parse_markdown_images, parse_markdown_links, text_to_block_nodes
+from blocknode import BlockType, BlockNode
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
@@ -270,13 +270,13 @@ This is the same paragraph on a new line
 - This is a list
 - with items
         """
-        blocks = markdown_to_blocks(text)
-        expected = [
-                "This is **bolded** paragraph",
-                "This is another paragraph with _italic_ text and `code` here\nThis is the same paragraph on a new line",
-                "- This is a list\n- with items",
+        blocks = text_to_block_nodes(text)
+        block_text = [block.text for block in blocks]
+        expected = ["This is **bolded** paragraph",
+                    "This is another paragraph with _italic_ text and `code` here\nThis is the same paragraph on a new line",
+                    "- This is a list\n- with items",
         ]
-        self.assertEqual(blocks,expected)
+        self.assertEqual(block_text,expected)
 
     def test_markdown_to_blocks_whitespace(self):
         text = """
@@ -287,54 +287,49 @@ paragraph1
      paragraph2  
 
         """
-        expected = [
-                "paragraph1",
-                "paragraph2",
-        ]
+        blocks = text_to_block_nodes(text)
+        block_text = [block.text for block in blocks]
+        expected = ["paragraph1", "paragraph2"]
+        self.assertEqual(block_text, expected)
 
 class TestBlockToBlockType(unittest.TestCase):
     def test_heading_block(self):
-        block = """
-### header3
-        """
-        block_type = block_to_block_type(block.strip())
-        self.assertEqual(block_type, BlockType.HEADING)
+        block = BlockNode("""\
+### header3\
+""")
+        self.assertEqual(block.block_type, BlockType.HEADING)
         
     def test_code_block(self):
-        block = """
+        block = BlockNode("""\
 ```a code block
 here
-```
-        """
-        block_type = block_to_block_type(block.strip())
-        self.assertEqual(block_type, BlockType.CODE)
+```\
+""")
+        self.assertEqual(block.block_type, BlockType.CODE)
         
     def test_quote_block(self):
-        block = """
+        block = BlockNode("""\
 >yes
 >no
->can you repeat
-        """
-        block_type = block_to_block_type(block.strip())
-        self.assertEqual(block_type, BlockType.QUOTE)
+>can you repeat\
+""")
+        self.assertEqual(block.block_type, BlockType.QUOTE)
         
     def test_ulist_block(self):
-        block = """
+        block = BlockNode("""\
 - yes
 - no
-- can you repeat
-        """
-        block_type = block_to_block_type(block.strip())
-        self.assertEqual(block_type, BlockType.UNORDERED_LIST)
+- can you repeat\
+""")
+        self.assertEqual(block.block_type, BlockType.UNORDERED_LIST)
         
     def test_olist_block(self):
-        block = """
+        block = BlockNode("""\
 1. first
 2. second
-3. third
-        """
-        block_type = block_to_block_type(block.strip())
-        self.assertEqual(block_type, BlockType.ORDERED_LIST)
+3. third\
+""")
+        self.assertEqual(block.block_type, BlockType.ORDERED_LIST)
 
 if __name__ == "__main__":
     unittest.main()

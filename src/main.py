@@ -1,11 +1,12 @@
-from block import block_to_block_type
+from blocknode import BlockNode
 
 def main():
-    block = """
-### header3
-        """
-    block_type = block_to_block_type(block.strip())
-    print(block_type)
+    block = BlockNode("""\
+```a code block
+here
+```\
+""")
+    print(repr(block.text))
     
 
 main()
