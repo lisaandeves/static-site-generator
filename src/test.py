@@ -4,6 +4,7 @@ from textnode import TextNode, TextType
 from htmlnode import HTMLNode, LeafNode, ParentNode
 from convert_nodes import text_node_to_html_node, split_text_nodes, text_to_text_nodes, text_to_block_nodes, markdown_to_html_node
 from blocknode import BlockType, BlockNode
+from generate_page import extract_title
 
 class TestTextNode(unittest.TestCase):
     def test_eq(self):
@@ -406,6 +407,28 @@ this is paragraph text
             html,
             "<div><blockquote>This is a blockquote block</blockquote><p>this is paragraph text</p></div>",
         )
+
+class TestCore(unittest.TestCase):
+    def test_extract_title(self):
+        md = """
+# Tolkien Fan Club
+
+![JRR Tolkien sitting](/images/tolkien.png)
+
+Here's the deal, **I like Tolkien**.
+
+# Tolkiaaa
+
+> "I am in fact a Hobbit in all but size."
+>
+> -- J.R.R. Tolkien
+
+## Blog posts
+"""
+
+        title = extract_title(md)
+        expected = "Tolkien Fan Club"
+        self.assertEqual(title, expected)
 
 if __name__ == "__main__":
     unittest.main()
