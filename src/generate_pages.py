@@ -2,6 +2,17 @@ import os
 import shutil
 from convert_nodes import markdown_to_html_node
 
+def generate_pages(source_dir, template_path, target_dir):
+    contents = os.listdir(source_dir)
+    for path in contents:
+        rel_source = f"{source_dir}/{path}"
+        rel_target = f"{target_dir}/{path}"
+        abs_source = os.path.abspath(rel_source)
+        if os.path.isfile(abs_source) and path.endswith(".md"):
+            generate_page(rel_source, template_path, f"{rel_target[:-3]}.html")
+        elif os.path.isdir(abs_source):
+            generate_pages(rel_source, template_path, rel_target)
+
 def generate_page(source_path, template_path, target_path):
     print(f"Generating a page from {source_path} to {target_path} using {template_path}.")
     with open(source_path) as f:
@@ -27,11 +38,11 @@ def copy_directory(source, target):
     os.mkdir(os.path.abspath(target))
     copy_directory_recurse(source, target)
 
-def copy_directory_recurse(source, target):
-    contents = os.listdir(source)
-    for item in contents:
-        rel_source = f"{source}/{item}"
-        rel_target = f"{target}/{item}"
+def copy_directory_recurse(source_path, target_path):
+    contents = os.listdir(source_path)
+    for path in contents:
+        rel_source = f"{source_path}/{path}"
+        rel_target = f"{target_path}/{path}"
         abs_source = os.path.abspath(rel_source)
         abs_target = os.path.abspath(rel_target)
         if os.path.isfile(abs_source):

@@ -1,11 +1,11 @@
-from generate_page import copy_directory, generate_page
+from generate_pages import copy_directory, generate_pages
 
 def main():
-    SOURCE_PATH = "content/index.md"
+    SOURCE_DIR = "content"
     TEMPLATE_PATH = "template.html"
-    TARGET_PATH = "public/index.html"
+    TARGET_DIR = "public"
 
     copy_directory("static", "public")
-    generate_page(SOURCE_PATH, TEMPLATE_PATH, TARGET_PATH)
+    generate_pages(SOURCE_DIR, TEMPLATE_PATH, TARGET_DIR)
 
 main()
